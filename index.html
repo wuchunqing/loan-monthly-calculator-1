@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Monthly Calculator — Payment, Interest &amp; Amortization Schedule</title>
+  <meta name="description" content="Free loan monthly payment calculator. Estimate EMI, total interest, payoff date &amp; full amortization schedule. Model extra payments for personal, auto, mortgage &amp; student loans — inspired by Calculator.net, Bankrate, OmniCalc &amp; CalcBin.">
+  <meta name="google-site-verification" content="uz_j2c_UOuyTXyW6W87egnN8gHCyfSqm3kyY_XEx62w" />
+  <meta name="theme-color" content="#1E40AF">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --primary:#1E40AF;--primary-dark:#1E3A8A;--primary-light:#DBEAFE;
+      --accent:#3B82F6;--ink:#1E3A8A;--muted:#64748B;--line:#E2E8F0;
+      --bg:#EFF6FF;--card:#fff;--radius:16px;
+      --shadow:0 8px 32px rgba(30,64,175,.08);
+      --ok:#059669;--warn:#D97706;--int:#DC2626;
+    }
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#1E293B;line-height:1.65;font-size:15px}
+    .container{max-width:1080px;margin:0 auto;padding:0 20px}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;z-index:10}
+    .logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none}
+    .hero{padding:36px 0 22px;text-align:center;background:linear-gradient(165deg,#DBEAFE,#BFDBFE 50%,#EFF6FF)}
+    .hero-badge{display:inline-block;background:var(--primary-light);color:var(--primary-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+    .hero h1{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--ink);margin-bottom:8px;letter-spacing:-.02em}
+    .hero p{max-width:720px;margin:0 auto;color:var(--muted);font-size:15px}
+    .metrics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+    .metric-pill{padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700;color:var(--ink)}
+    .metric-pill span{color:var(--primary)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start;margin:28px 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px;position:relative;z-index:5;display:flex;flex-direction:column;gap:14px}
+    .card h2{font-size:18px;font-weight:800;color:var(--ink);margin:0}
+    .card .sub{font-size:13px;color:var(--muted);margin:0}
+    .sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-dark);margin:2px 0 0}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .field input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;font-weight:600;background:#fff;color:#0F172A}
+    .field input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,64,175,.12)}
+    .opt-row{display:flex;gap:8px;flex-wrap:wrap}
+    .opt-btn{padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);pointer-events:auto;position:relative;z-index:6}
+    .opt-btn.active,.opt-btn:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+    .hint{font-size:12px;color:var(--muted);padding:11px 12px;background:#F8FAFC;border-radius:10px;border-left:3px solid var(--accent);margin:0}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:6}
+    .btn-main,.btn-ghost{position:relative;z-index:6;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none;pointer-events:auto}
+    .btn-main{flex:1;min-width:140px;padding:14px 18px;background:linear-gradient(135deg,#3B82F6,#1E40AF);color:#fff;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:800}
+    .btn-ghost{padding:14px 16px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
+    .btn-ghost.ok{border-color:#BFDBFE;background:#EFF6FF;color:var(--primary-dark)}
+    .status{display:none;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:600}
+    .status.show{display:block}
+    .status.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+    .results{display:none;flex-direction:column;gap:14px}
+    .results.show{display:flex}
+    .result-hero{padding:18px;border-radius:16px;background:linear-gradient(145deg,#3B82F6,#1E40AF);color:#fff;text-align:center}
+    .result-hero .lbl{font-size:12px;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.06em}
+    .result-hero .val{font-size:clamp(28px,4vw,36px);font-weight:900;letter-spacing:-.02em;margin:4px 0}
+    .result-hero .sub{font-size:13px;opacity:.9;font-weight:600}
+    .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .result-cell{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+    .result-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .result-cell .v{font-size:15px;font-weight:800;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+    .split-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+    .split-bar .prin{background:var(--ok)}
+    .split-bar .int{background:var(--int)}
+    .split-legend{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)}
+    .split-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+    .split-legend .lp{background:var(--ok)}
+    .split-legend .li{background:var(--int)}
+    .summary-table,.compare-table,.sched-table{width:100%;border-collapse:collapse;font-size:13px}
+    .summary-table td{padding:8px 4px;border-bottom:1px dashed var(--line)}
+    .summary-table td:last-child{text-align:right;font-weight:800;color:var(--ink)}
+    .compare-table th,.sched-table th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+    .compare-table td,.sched-table td{padding:7px 6px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+    .compare-table td:not(:first-child),.sched-table td:not(:first-child),.compare-table th:not(:first-child),.sched-table th:not(:first-child){text-align:right}
+    .compare-table tr.highlight td{background:var(--primary-light);font-weight:800;color:var(--primary-dark)}
+    .sched-wrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+    .tip-box,.note-box{padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin:0}
+    .tip-box{background:var(--primary-light);border:1px solid #BFDBFE;color:var(--primary-dark)}
+    .note-box{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+    .sidebar{display:flex;flex-direction:column;gap:14px}
+    .sidebar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+    .sidebar-card h3{font-size:14px;font-weight:800;margin-bottom:10px}
+    .ref-table{width:100%;font-size:12px;border-collapse:collapse}
+    .ref-table td{padding:6px 0;border-bottom:1px dashed var(--line)}
+    .ref-table td:last-child{text-align:right;font-weight:700}
+    .sidebar-list{list-style:none;font-size:12px;color:var(--muted);line-height:1.9}
+    .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+    .guide-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+    .guide-card h2{font-size:16px;font-weight:800;margin-bottom:8px}
+    .guide-card p,.guide-card li{font-size:14px;color:var(--muted)}
+    .guide-card ul{padding-left:18px;margin-top:6px}
+    .formula-box{background:#0F172A;color:#E2E8F0;border-radius:10px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;margin:12px 0;overflow:auto}
+    .content-block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 20px}
+    .content-block h2{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:8px}
+    .content-block p,.content-block li{font-size:14px;color:var(--muted)}
+    .content-block ul{padding-left:18px;margin-top:8px}
+    .content-block li{margin-bottom:4px}
+    .steps{display:grid;gap:10px;margin-top:10px}
+    .step{display:flex;gap:12px;padding:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+    .step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;flex-shrink:0}
+    details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+    details[open]{border-color:var(--primary)}
+    summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    details p{padding:0 16px 14px;font-size:13px;color:var(--muted);line-height:1.65}
+    footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff;margin-top:20px}
+    .ad-top,.ad-sidebar,.ad-bottom,.ad-mid{display:flex;justify-content:center;align-items:center;margin:16px auto;overflow:hidden;min-height:50px;background:transparent;position:relative;z-index:0}
+    .ad-top{width:100%;max-width:728px;min-height:90px}
+    .ad-mid{width:100%;max-width:728px;min-height:90px;margin:8px auto 24px}
+    .ad-sidebar{width:100%;max-width:300px;min-height:250px;border-radius:var(--radius)}
+    .ad-bottom{width:100%;max-width:320px;min-height:50px}
+    .sec-title{font-size:18px;font-weight:800;margin-bottom:12px;color:var(--ink)}
+    .more-tools{margin:28px 0 8px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+    .more-tools h2{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:12px}
+    .more-tools .links{display:flex;flex-wrap:wrap;gap:8px}
+    .more-tools a{font-size:12px;font-weight:700;color:var(--primary-dark);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+    .more-tools a:hover{border-color:var(--primary);background:var(--primary-light)}
+    @media(max-width:860px){
+      .layout,.form-grid,.guide-grid,.result-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container"><a href="../" class="logo">Loan Monthly Calculator</a></div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero-badge">EMI · Amortization · Extra Payments · Private</span>
+    <h1>Loan Monthly Calculator</h1>
+    <p>Estimate your monthly payment, total interest, payoff date and full amortization schedule. Model extra principal payments for personal, auto, mortgage and student loans — inspired by Calculator.net, Bankrate, OmniCalc &amp; CalcBin. Runs in your browser.</p>
+    <div class="metrics">
+      <div class="metric-pill"><span>PMT</span> fixed-rate formula</div>
+      <div class="metric-pill"><span>Schedule</span> month-by-month</div>
+      <div class="metric-pill"><span>Extra pay</span> savings</div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-top">
+    <script>
+      atOptions = {
+        'key' : 'b31a21d357a574f5abfe948e08497cc3',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/b31a21d357a574f5abfe948e08497cc3/invoke.js"></script>
+    <!-- 顶部广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx1.js"></script>
+  </div>
+</div>
+
+<div class="container">
+  <div class="layout">
+    <main class="card">
+      <h2>Calculate your monthly payment</h2>
+      <p class="sub">Enter loan amount, annual rate and term. Optional extra monthly principal shows interest saved and how soon you pay off.</p>
+
+      <div class="sec-label">Loan type presets</div>
+      <div class="opt-row" id="presetRow">
+        <button type="button" class="opt-btn active" data-preset="personal">Personal</button>
+        <button type="button" class="opt-btn" data-preset="auto">Auto</button>
+        <button type="button" class="opt-btn" data-preset="mortgage">Mortgage</button>
+        <button type="button" class="opt-btn" data-preset="student">Student</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="amount">Loan amount ($)</label>
+          <input type="number" id="amount" value="25000" min="100" max="10000000" step="100">
+        </div>
+        <div class="field">
+          <label for="rate">Annual interest rate (%)</label>
+          <input type="number" id="rate" value="9.5" min="0" max="40" step="0.01">
+        </div>
+        <div class="field">
+          <label for="termYears">Term (years)</label>
+          <input type="number" id="termYears" value="5" min="0" max="40" step="1">
+        </div>
+        <div class="field">
+          <label for="termMonths">+ Extra months</label>
+          <input type="number" id="termMonths" value="0" min="0" max="11" step="1">
+        </div>
+        <div class="field">
+          <label for="extra">Extra monthly payment ($)</label>
+          <input type="number" id="extra" value="0" min="0" max="100000" step="10">
+        </div>
+        <div class="field">
+          <label for="startDate">First payment date</label>
+          <input type="date" id="startDate">
+        </div>
+      </div>
+
+      <p class="hint">Fixed-rate amortization: early payments are mostly interest; later payments are mostly principal. Extra payments cut interest most when made early. Fees, taxes, insurance and variable rates are not included.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn-main" id="btnCalc">Calculate monthly payment</button>
+        <button type="button" class="btn-ghost" id="btnCsv" disabled>Download CSV</button>
+        <button type="button" class="btn-ghost" id="btnReset">Reset</button>
+      </div>
+
+      <div class="status" id="status"></div>
+      <div class="results" id="results"></div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Typical rates (illustrative)</h3>
+        <table class="ref-table">
+          <tr><td>Personal loan</td><td>8–18%</td></tr>
+          <tr><td>Auto loan</td><td>5–12%</td></tr>
+          <tr><td>Mortgage 30-yr</td><td>5–8%</td></tr>
+          <tr><td>Student (fed.)</td><td>5–8%</td></tr>
+          <tr><td>Credit card APR</td><td>18–28%</td></tr>
+        </table>
+      </div>
+      <div class="sidebar-card">
+        <h3>Quick example</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">$25,000 · 9.5% · 5 years → <strong>~$525.05/mo</strong>. $300k · 6.5% · 30 yr → <strong>~$1,896.20/mo</strong> (final month may adjust a few dollars for cent rounding).</p>
+        <button type="button" class="btn-ghost" style="width:100%" id="btnExample">Load $100 extra example</button>
+      </div>
+      <div class="sidebar-card">
+        <h3>Ways to save</h3>
+        <ul class="sidebar-list">
+          <li>· Extra principal each month</li>
+          <li>· Biweekly payments (≈13/yr)</li>
+          <li>· Refinance to lower rate</li>
+          <li>· Shorter term if cash allows</li>
+          <li>· Avoid rolling fees into principal</li>
+        </ul>
+      </div>
+      <div class="ad-sidebar">
+        <script>atOptions={'key':'5b2625d96c11d7b599cea160717bc0f6','format':'iframe','height':250,'width':300,'params':{}};</script>
+        <script src="https://www.highperformanceformat.com/5b2625d96c11d7b599cea160717bc0f6/invoke.js"></script>
+      </div>
+    </aside>
+  </div>
+
+  <section class="guide-grid">
+    <div class="guide-card">
+      <h2>How monthly payment is calculated</h2>
+      <p>Fixed-rate loans use the standard amortization (PMT) formula. Your payment stays the same; the interest/principal split changes every month.</p>
+      <div class="formula-box">M = P × [r(1+r)^n] / [(1+r)^n − 1]<br>r = APR ÷ 12 · n = months</div>
+    </div>
+    <div class="guide-card">
+      <h2>Understanding amortization</h2>
+      <ul>
+        <li><strong>Interest</strong> = balance × monthly rate</li>
+        <li><strong>Principal</strong> = payment − interest</li>
+        <li>Early months: mostly interest</li>
+        <li>Late months: mostly principal</li>
+        <li>Extra pay reduces balance immediately</li>
+      </ul>
+    </div>
+    <div class="guide-card">
+      <h2>Rate vs APR</h2>
+      <ul>
+        <li>Rate drives the PMT formula</li>
+        <li>APR may include fees</li>
+        <li>We use nominal annual ÷ 12</li>
+        <li>Compare lender APRs with fees</li>
+        <li>Not for ARMs / interest-only</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="ad-mid">
+    <!-- 文中广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx2.js"></script>
+  </div>
+
+  <div class="content-block">
+    <h2>How to use the loan monthly calculator</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><span>Pick a preset (Personal / Auto / Mortgage / Student) or enter your own amount, rate and term.</span></div>
+      <div class="step"><b>2</b><span>Optionally add an extra monthly principal payment and set the first payment date.</span></div>
+      <div class="step"><b>3</b><span>Click <strong>Calculate</strong> to see monthly payment, totals, year summary and full schedule.</span></div>
+      <div class="step"><b>4</b><span>Download CSV if you want the amortization table in a spreadsheet.</span></div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2>Monthly payment formula (fixed-rate)</h2>
+    <p>For a fully amortizing loan: <strong>M = P × [r(1+r)<sup>n</sup>] / [(1+r)<sup>n</sup> − 1]</strong>, where <strong>P</strong> is principal, <strong>r</strong> is the monthly rate (annual % ÷ 12), and <strong>n</strong> is the number of months. If the rate is 0%, payment is simply P ÷ n. Each month, interest = remaining balance × r, and principal = payment − interest — the same schedule logic used by Calculator.net, Bankrate and Truth-in-Lending style disclosures.</p>
+  </div>
+
+  <div class="content-block">
+    <h2>Extra payments &amp; what this tool excludes</h2>
+    <p>Extra principal lowers the balance immediately, so less interest accrues afterward. Even $50–$100/month can shave years off a mortgage or auto loan. This calculator does <strong>not</strong> include origination fees, points, PMI, taxes, insurance, HOA, late fees, ARMs, interest-only periods or balloon payments — your real “all-in” payment may be higher.</p>
+  </div>
+
+  <h2 class="sec-title">FAQ</h2>
+  <details>
+    <summary>How is the loan monthly payment calculated?</summary>
+    <p>For a fixed-rate amortizing loan: M = P × [r(1+r)^n] / [(1+r)^n − 1], where P is principal, r is the monthly rate (APR ÷ 12), and n is the number of months. Payments are rounded to cents like typical lender quotes.</p>
+  </details>
+  <details>
+    <summary>What is an amortization schedule?</summary>
+    <p>A month-by-month table showing payment, interest, principal and remaining balance until payoff. Early rows are mostly interest; later rows are mostly principal.</p>
+  </details>
+  <details>
+    <summary>Do extra payments really save that much?</summary>
+    <p>Yes — extra principal reduces the balance right away, so less interest accrues every following month. The results panel shows interest saved and months cut versus the base schedule.</p>
+  </details>
+  <details>
+    <summary>Is the rate the same as APR?</summary>
+    <p>The interest rate is used in the amortization formula. APR may also fold in fees. This tool treats your entered % as the nominal annual rate compounded monthly — typical for installment payment estimates.</p>
+  </details>
+  <details>
+    <summary>Does this work for mortgages, auto and personal loans?</summary>
+    <p>Yes — any fixed-rate installment loan. It does not model ARMs, interest-only periods, balloon payments, HELOCs or credit-card minimums.</p>
+  </details>
+  <details>
+    <summary>Is my data uploaded?</summary>
+    <p>No. All math runs in your browser. Closing the page clears your inputs.</p>
+  </details>
+</div>
+
+<div class="container">
+  <div class="ad-bottom">
+    <script>
+      atOptions = {
+        'key' : '5a3667e1a909df26029e97d7d01cf2b5',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/5a3667e1a909df26029e97d7d01cf2b5/invoke.js"></script>
+    <!-- 底部广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx3.js"></script>
+  </div>
+</div>
+
+<div class="container">
+  <div class="more-tools">
+    <h2>More tools on QuickCalc Hub</h2>
+    <div class="links">
+      <a href="../ns-88/">Age Calculator</a>
+      <a href="../ns-83/">BMR Calculator</a>
+      <a href="../ns-69/">Loan Calculator (classic)</a>
+      <a href="../ns-89/">Word Counter</a>
+      <a href="../">All tools</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">Loan Monthly Calculator — educational estimates inspired by Calculator.net, Bankrate, OmniCalc &amp; CalcBin. Not financial advice.</div>
+</footer>
+
+<script>
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  function money(n){
+    return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function money0(n){
+    return '$'+Math.round(n).toLocaleString(undefined);
+  }
+  function fmtDate(d){
+    return d.toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  }
+  function addMonths(d,n){
+    var r=new Date(d.getTime());
+    var day=r.getDate();
+    r.setMonth(r.getMonth()+n);
+    /* Keep calendar month alignment if day overflows (e.g. Jan 31 → Mar) */
+    if(r.getDate()!==day) r.setDate(0);
+    return r;
+  }
+  function round2(x){ return Math.round((x+Number.EPSILON)*100)/100; }
+
+  var presets={
+    personal:{amount:25000,rate:9.5,years:5,months:0,extra:0},
+    auto:{amount:30000,rate:6.5,years:5,months:0,extra:0},
+    mortgage:{amount:350000,rate:6.75,years:30,months:0,extra:0},
+    student:{amount:40000,rate:5.5,years:10,months:0,extra:0}
+  };
+
+  var lastCsv='';
+  var lastSchedule=null;
+
+  function setDefaultDate(){
+    var d=new Date();
+    d.setMonth(d.getMonth()+1);
+    d.setDate(1);
+    byId('startDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
+  }
+
+  /** Standard fixed-rate PMT (nominal APR / 12), rounded to cents */
+  function pmt(P,annualRate,n){
+    if(n<=0) return 0;
+    if(annualRate<=0) return round2(P/n);
+    var r=annualRate/100/12;
+    return round2(P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+  }
+
+  function amortize(P,annualRate,n,extra,start){
+    var r=annualRate/100/12;
+    var basePay=pmt(P,annualRate,n);
+    var payExtra=round2(extra||0);
+    var bal=round2(P);
+    var schedule=[];
+    var totalInterest=0;
+    var totalPaid=0;
+    var months=0;
+    /* Without extra: stay within contracted n months (adjust final payment for cent rounding).
+       With extra: allow early payoff; cap runaway loops. */
+    var maxMonths=payExtra>0?(n+600):n;
+
+    while(bal>0 && months<maxMonths){
+      months++;
+      var interest=r>0?round2(bal*r):0;
+      var scheduled=round2(basePay+payExtra);
+      if(scheduled<=interest && bal>interest && months<maxMonths) break;
+      var payment=scheduled;
+      var totalPrin=round2(payment-interest);
+      /* Last period or payoff: clear remaining principal + this month's interest */
+      if(totalPrin>=bal || months>=maxMonths){
+        totalPrin=bal;
+        payment=round2(interest+totalPrin);
+      }
+      bal=round2(bal-totalPrin);
+      if(bal<0.01) bal=0;
+      totalInterest=round2(totalInterest+interest);
+      totalPaid=round2(totalPaid+payment);
+      schedule.push({
+        month:months,
+        payment:payment,
+        interest:interest,
+        principal:totalPrin,
+        extra:payExtra,
+        balance:bal,
+        date:addMonths(start,months-1)
+      });
+    }
+
+    return {
+      basePay:basePay,
+      schedule:schedule,
+      months:months,
+      totalInterest:totalInterest,
+      totalPaid:totalPaid,
+      payoff:schedule.length?schedule[schedule.length-1].date:start
+    };
+  }
+
+  function yearSummary(schedule){
+    var years={};
+    schedule.forEach(function(row){
+      var y=row.date.getFullYear();
+      if(!years[y]) years[y]={year:y,interest:0,principal:0,payment:0};
+      years[y].interest+=row.interest;
+      years[y].principal+=row.principal;
+      years[y].payment+=row.payment;
+    });
+    return Object.keys(years).sort().map(function(k){ return years[k]; });
+  }
+
+  function showErr(msg){
+    var el=byId('status');
+    el.textContent=msg;
+    el.className='status show err';
+    byId('results').classList.remove('show');
+    byId('btnCsv').disabled=true;
+  }
+  function clearErr(){ byId('status').className='status'; }
+
+  function buildCsv(schedule, meta){
+    var lines=['Month,Date,Payment,Principal,Interest,Balance'];
+    schedule.forEach(function(row){
+      lines.push([
+        row.month,
+        row.date.toISOString().slice(0,10),
+        row.payment.toFixed(2),
+        row.principal.toFixed(2),
+        row.interest.toFixed(2),
+        row.balance.toFixed(2)
+      ].join(','));
+    });
+    lines.push('');
+    lines.push('Loan amount,'+meta.amount);
+    lines.push('Rate %,'+meta.rate);
+    lines.push('Base payment,'+meta.basePay);
+    lines.push('Extra,'+meta.extra);
+    lines.push('Total interest,'+meta.totalInterest);
+    lines.push('Total paid,'+meta.totalPaid);
+    return lines.join('\n');
+  }
+
+  function render(){
+    clearErr();
+    var amount=parseFloat(byId('amount').value);
+    var rate=parseFloat(byId('rate').value);
+    var years=parseInt(byId('termYears').value,10)||0;
+    var monthsExtra=parseInt(byId('termMonths').value,10)||0;
+    var extra=parseFloat(byId('extra').value)||0;
+    var startVal=byId('startDate').value;
+    var n=years*12+monthsExtra;
+
+    if(isNaN(amount)||amount<=0){ showErr('Enter a valid loan amount.'); return; }
+    if(isNaN(rate)||rate<0){ showErr('Enter a valid interest rate.'); return; }
+    if(n<=0){ showErr('Enter a valid loan term.'); return; }
+
+    var start=startVal?new Date(startVal+'T12:00:00'):new Date();
+    var base=amortize(amount,rate,n,0,start);
+    var withExtra=extra>0?amortize(amount,rate,n,extra,start):base;
+    var res=withExtra;
+    if(!res.schedule.length){
+      showErr('Could not build a schedule — payment may be too low to cover interest. Check rate and term.');
+      return;
+    }
+
+    var interestSaved=base.totalInterest-res.totalInterest;
+    var monthsSaved=base.months-res.months;
+    var prinPct=res.totalPaid>0?(amount/res.totalPaid)*100:100;
+    var intPct=100-prinPct;
+    var yearsList=yearSummary(res.schedule);
+    var monthlyShown=round2(res.basePay+(extra>0?extra:0));
+
+    var html='';
+    html+='<div class="result-hero">';
+    html+='<div class="lbl">Monthly payment'+(extra>0?' (incl. extra)':'')+'</div>';
+    html+='<div class="val">'+money(monthlyShown)+'</div>';
+    html+='<div class="sub">Base P&amp;I '+money(res.basePay)+(extra>0?' + '+money(extra)+' extra':'')+'</div>';
+    html+='</div>';
+
+    html+='<div class="result-grid">';
+    html+='<div class="result-cell"><div class="k">Total interest</div><div class="v">'+money0(res.totalInterest)+'</div></div>';
+    html+='<div class="result-cell"><div class="k">Total paid</div><div class="v">'+money0(res.totalPaid)+'</div></div>';
+    html+='<div class="result-cell"><div class="k">Payoff</div><div class="v">'+fmtDate(res.payoff)+'</div></div>';
+    html+='</div>';
+
+    html+='<div class="split-bar"><div class="prin" style="width:'+prinPct.toFixed(1)+'%"></div><div class="int" style="width:'+intPct.toFixed(1)+'%"></div></div>';
+    html+='<div class="split-legend"><span><i class="lp"></i>Principal '+prinPct.toFixed(0)+'%</span><span><i class="li"></i>Interest '+intPct.toFixed(0)+'%</span></div>';
+
+    html+='<table class="summary-table">';
+    html+='<tr><td>Loan amount</td><td>'+money(amount)+'</td></tr>';
+    html+='<tr><td>Rate (nominal annual)</td><td>'+rate.toFixed(2)+'%</td></tr>';
+    html+='<tr><td>Scheduled term</td><td>'+n+' months ('+(n/12).toFixed(1)+' yrs)</td></tr>';
+    html+='<tr><td>Actual payoff term</td><td>'+res.months+' months</td></tr>';
+    if(extra>0){
+      html+='<tr><td>Interest saved vs no extra</td><td>'+money0(Math.max(0,interestSaved))+'</td></tr>';
+      html+='<tr><td>Months saved</td><td>'+Math.max(0,monthsSaved)+'</td></tr>';
+    }
+    html+='</table>';
+
+    if(extra>0 && interestSaved>1){
+      html+='<div class="tip-box"><strong>Extra payment impact:</strong> Paying '+money(extra)+'/mo extra saves about <strong>'+money0(interestSaved)+'</strong> in interest and finishes ~<strong>'+monthsSaved+' months</strong> sooner.</div>';
+    }else{
+      html+='<div class="tip-box"><strong>Tip:</strong> Try adding $50–$200 as an extra monthly payment to see interest savings instantly.</div>';
+    }
+
+    html+='<div class="sec-label">Year-by-year summary</div>';
+    html+='<table class="compare-table"><thead><tr><th>Year</th><th>Interest</th><th>Principal</th><th>Paid</th></tr></thead><tbody>';
+    yearsList.forEach(function(y,i){
+      var cls=i===0?' class="highlight"':'';
+      html+='<tr'+cls+'><td>'+y.year+'</td><td>'+money0(y.interest)+'</td><td>'+money0(y.principal)+'</td><td>'+money0(y.payment)+'</td></tr>';
+    });
+    html+='</tbody></table>';
+
+    html+='<div class="sec-label">Amortization schedule</div>';
+    html+='<p style="font-size:12px;color:var(--muted);margin:0 0 6px">Showing all '+res.schedule.length+' payments (scroll).</p>';
+    html+='<div class="sched-wrap"><table class="sched-table"><thead><tr><th>#</th><th>Date</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>';
+    res.schedule.forEach(function(row){
+      html+='<tr><td>'+row.month+'</td><td>'+row.date.toLocaleDateString(undefined,{month:'short',year:'2-digit'})+'</td><td>'+money(row.payment)+'</td><td>'+money(row.principal)+'</td><td>'+money(row.interest)+'</td><td>'+money(row.balance)+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+
+    html+='<div class="note-box"><strong>Disclaimer:</strong> Estimates only for fixed-rate installment loans. Actual lender terms, fees and compounding may differ. Not financial, tax or legal advice.</div>';
+
+    byId('results').innerHTML=html;
+    byId('results').classList.add('show');
+    lastSchedule=res.schedule;
+    lastCsv=buildCsv(res.schedule,{
+      amount:amount.toFixed(2),
+      rate:rate.toFixed(2),
+      basePay:res.basePay.toFixed(2),
+      extra:extra.toFixed(2),
+      totalInterest:res.totalInterest.toFixed(2),
+      totalPaid:res.totalPaid.toFixed(2)
+    });
+    byId('btnCsv').disabled=false;
+  }
+
+  function applyPreset(name){
+    var p=presets[name];
+    if(!p) return;
+    byId('amount').value=p.amount;
+    byId('rate').value=p.rate;
+    byId('termYears').value=p.years;
+    byId('termMonths').value=p.months;
+    byId('extra').value=p.extra;
+    document.querySelectorAll('#presetRow .opt-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-preset')===name);
+    });
+  }
+
+  function reset(){
+    applyPreset('personal');
+    setDefaultDate();
+    byId('results').classList.remove('show');
+    byId('results').innerHTML='';
+    byId('btnCsv').disabled=true;
+    clearErr();
+    lastCsv='';
+    lastSchedule=null;
+  }
+
+  byId('presetRow').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-preset]');
+    if(!btn) return;
+    applyPreset(btn.getAttribute('data-preset'));
+  });
+  byId('btnCalc').addEventListener('click', render);
+  byId('btnReset').addEventListener('click', reset);
+  byId('btnExample').addEventListener('click',function(){
+    applyPreset('personal');
+    byId('extra').value='100';
+    setDefaultDate();
+    render();
+  });
+  byId('btnCsv').addEventListener('click',function(){
+    if(!lastCsv) return;
+    var blob=new Blob([lastCsv],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='loan-amortization.csv';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },500);
+  });
+
+  setDefaultDate();
+})();
+</script>
+</body>
+</html>
